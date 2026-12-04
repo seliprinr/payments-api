@@ -1,6 +1,7 @@
 package com.seliprin.payments.controller;
 
 import com.seliprin.payments.domain.PaymentStatus;
+import com.seliprin.payments.dto.ApiError;
 import com.seliprin.payments.dto.CreatePaymentRequest;
 import com.seliprin.payments.dto.PageResponse;
 import com.seliprin.payments.dto.PaymentResponse;
@@ -15,7 +16,7 @@ import jakarta.validation.Valid;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import org.springframework.format.annotation.DateTimeFormat;
-import org.springframework.http.ProblemDetail;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
@@ -24,7 +25,7 @@ import java.time.Instant;
 import java.util.UUID;
 
 @RestController
-@RequestMapping("/api/v1/payments")
+@RequestMapping(value = "/api/v1/payments", produces = MediaType.APPLICATION_JSON_VALUE)
 @Tag(name = "Payments", description = "Criação, consulta e histórico de pagamentos Pix")
 public class PaymentController {
 
@@ -39,11 +40,11 @@ public class PaymentController {
             description = "Registra o pagamento, cria a cobrança no Pagsmile e devolve o Pix copia e cola.")
     @ApiResponse(responseCode = "201", description = "Pagamento criado")
     @ApiResponse(responseCode = "400", description = "Dados inválidos",
-            content = @Content(schema = @Schema(implementation = ProblemDetail.class)))
+            content = @Content(mediaType = "application/problem+json", schema = @Schema(implementation = ApiError.class)))
     @ApiResponse(responseCode = "422", description = "Recusado pelo gateway",
-            content = @Content(schema = @Schema(implementation = ProblemDetail.class)))
+            content = @Content(mediaType = "application/problem+json", schema = @Schema(implementation = ApiError.class)))
     @ApiResponse(responseCode = "502", description = "Gateway indisponível",
-            content = @Content(schema = @Schema(implementation = ProblemDetail.class)))
+            content = @Content(mediaType = "application/problem+json", schema = @Schema(implementation = ApiError.class)))
     public ResponseEntity<PaymentResponse> create(@Valid @RequestBody CreatePaymentRequest request) {
         var payment = service.create(request);
         var location = ServletUriComponentsBuilder.fromCurrentRequest()
@@ -55,9 +56,9 @@ public class PaymentController {
     @Operation(summary = "Consulta um pagamento pelo id")
     @ApiResponse(responseCode = "200", description = "Pagamento encontrado")
     @ApiResponse(responseCode = "400", description = "Id inválido (não é UUID)",
-            content = @Content(schema = @Schema(implementation = ProblemDetail.class)))
+            content = @Content(mediaType = "application/problem+json", schema = @Schema(implementation = ApiError.class)))
     @ApiResponse(responseCode = "404", description = "Pagamento não encontrado",
-            content = @Content(schema = @Schema(implementation = ProblemDetail.class)))
+            content = @Content(mediaType = "application/problem+json", schema = @Schema(implementation = ApiError.class)))
     public PaymentResponse findById(@PathVariable UUID id) {
         return PaymentResponse.from(service.findById(id));
     }
@@ -67,9 +68,9 @@ public class PaymentController {
             description = "Consulta o Pagsmile e atualiza o status local. Pagamentos em status final não são consultados.")
     @ApiResponse(responseCode = "200", description = "Status sincronizado")
     @ApiResponse(responseCode = "404", description = "Pagamento não encontrado",
-            content = @Content(schema = @Schema(implementation = ProblemDetail.class)))
+            content = @Content(mediaType = "application/problem+json", schema = @Schema(implementation = ApiError.class)))
     @ApiResponse(responseCode = "502", description = "Gateway indisponível",
-            content = @Content(schema = @Schema(implementation = ProblemDetail.class)))
+            content = @Content(mediaType = "application/problem+json", schema = @Schema(implementation = ApiError.class)))
     public PaymentResponse sync(@PathVariable UUID id) {
         return PaymentResponse.from(service.syncStatus(id));
     }
@@ -79,7 +80,7 @@ public class PaymentController {
             description = "Paginado, do mais recente para o mais antigo, com filtros opcionais.")
     @ApiResponse(responseCode = "200", description = "Página de pagamentos")
     @ApiResponse(responseCode = "400", description = "Parâmetro inválido",
-            content = @Content(schema = @Schema(implementation = ProblemDetail.class)))
+            content = @Content(mediaType = "application/problem+json", schema = @Schema(implementation = ApiError.class)))
     public PageResponse<PaymentResponse> list(
             @Parameter(description = "Filtra por status") @RequestParam(required = false) PaymentStatus status,
             @Parameter(description = "Criados a partir de (ISO-8601)", example = "2026-12-01T00:00:00Z")
