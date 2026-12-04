@@ -1,6 +1,7 @@
 package com.seliprin.payments.service;
 
 import com.seliprin.payments.domain.Payment;
+import com.seliprin.payments.domain.PaymentStatus;
 import com.seliprin.payments.dto.CreatePaymentRequest;
 import com.seliprin.payments.exception.PaymentNotFoundException;
 import com.seliprin.payments.integration.pagsmile.PagsmileClient;
@@ -9,8 +10,12 @@ import com.seliprin.payments.integration.pagsmile.PagsmileDtos.QueryResponse;
 import com.seliprin.payments.integration.pagsmile.PagsmileException;
 import com.seliprin.payments.integration.pagsmile.PagsmileStatusMapper;
 import com.seliprin.payments.repository.PaymentRepository;
+import com.seliprin.payments.repository.PaymentSpecifications;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -63,6 +68,12 @@ public class PaymentService {
     @Transactional(readOnly = true)
     public Payment findById(UUID id) {
         return repository.findById(id).orElseThrow(() -> new PaymentNotFoundException(id));
+    }
+
+    @Transactional(readOnly = true)
+    public Page<Payment> list(PaymentStatus status, Instant from, Instant to, int page, int size) {
+        var pageable = PageRequest.of(page, size, Sort.by(Sort.Direction.DESC, "createdAt"));
+        return repository.findAll(PaymentSpecifications.withFilters(status, from, to), pageable);
     }
 
     public Payment syncStatus(UUID id) {

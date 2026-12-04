@@ -67,10 +67,10 @@ public class PagsmileClient {
                 throw new PagsmileException("Resposta vazia do Pagsmile", true, null);
             }
             return response;
-        } catch (ResourceAccessException e) {          // timeout, DNS, conexão recusada
+        } catch (ResourceAccessException e) {
             log.error("Pagsmile unreachable path={}", path, e);
             throw new PagsmileException("Gateway de pagamento indisponível", true, e);
-        } catch (RestClientResponseException e) {      // HTTP 4xx/5xx
+        } catch (RestClientResponseException e) {
             log.error("Pagsmile HTTP error path={} status={} body={}",
                     path, e.getStatusCode(), e.getResponseBodyAsString());
             boolean unavailable = e.getStatusCode().is5xxServerError();
