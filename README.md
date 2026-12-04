@@ -204,4 +204,12 @@ Como revisei e validei:
 
 ## Deploy
 
-A API não está hospedada. Para rodar, siga os passos de [Como rodar](#como-rodar).
+A API está publicada no Render, usando o plano gratuito e o mesmo Dockerfile do projeto:
+
+- Swagger UI: https://payments-api-vclo.onrender.com/swagger-ui.html
+- API: https://payments-api-vclo.onrender.com/api/v1/payments
+- Health check: https://payments-api-vclo.onrender.com/actuator/health
+
+No plano gratuito, a instância hiberna depois de alguns minutos sem uso, e a primeira requisição pode levar cerca de 50 segundos para responder.
+
+A infraestrutura (API e PostgreSQL) está descrita no [render.yaml](render.yaml), e cada push na `main` gera um novo deploy. As credenciais do Pagsmile são configuradas direto no painel do Render, fora do repositório.
