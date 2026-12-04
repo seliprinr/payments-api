@@ -1,0 +1,25 @@
+spring:
+  application:
+    name: payments-api
+  config:
+    import: optional:file:.env[.properties]
+  datasource:
+    url: jdbc:postgresql://${DB_HOST:localhost}:${DB_PORT:5432}/${DB_NAME:payments}
+    username: ${DB_USER}
+    password: ${DB_PASSWORD}
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    open-in-view: false
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+
+pagsmile:
+  base-url: ${PAGSMILE_BASE_URL:https://gateway-test.pagsmile.com}
+  app-id: ${PAGSMILE_APP_ID}
+  security-key: ${PAGSMILE_SECURITY_KEY}
+
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html
