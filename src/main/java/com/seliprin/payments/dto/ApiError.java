@@ -4,10 +4,6 @@ import io.swagger.v3.oas.annotations.media.Schema;
 
 import java.util.Map;
 
-/**
- * Formato dos erros da API (RFC 9457 - Problem Details), usado só na documentação OpenAPI.
- * Em tempo de execução, o GlobalExceptionHandler devolve um ProblemDetail com estes mesmos campos.
- */
 @Schema(name = "ApiError", description = "Erro no formato Problem Details (RFC 9457)")
 public record ApiError(
         @Schema(example = "about:blank") String type,

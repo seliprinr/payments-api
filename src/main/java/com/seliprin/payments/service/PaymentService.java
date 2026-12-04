@@ -43,11 +43,9 @@ public class PaymentService {
                 request.customerEmail().trim().toLowerCase(),
                 request.customerDocument());
 
-        // 1) Grava PENDING antes de chamar o gateway: nada se perde se a chamada falhar
         payment = repository.save(payment);
         log.info("Payment created id={} amount={}", payment.getId(), payment.getAmount());
 
-        // 2) Chama o gateway FORA de transação de banco
         try {
             PayResponse response = pagsmile.createPixCharge(payment);
             Instant expiresAt = response.expiredSeconds() != null
@@ -61,7 +59,6 @@ public class PaymentService {
             throw e;
         }
 
-        // 3) Grava o resultado
         return repository.save(payment);
     }
 
@@ -79,7 +76,7 @@ public class PaymentService {
     public Payment syncStatus(UUID id) {
         Payment payment = findById(id);
         if (payment.getStatus().isFinal()) {
-            return payment; // estado final não muda: nem consulta o gateway
+            return payment;
         }
         QueryResponse response = pagsmile.query(payment);
         applyGatewayStatus(payment, response.tradeStatus());
@@ -94,7 +91,7 @@ public class PaymentService {
                         case FAILED -> payment.markFailed("Recusado pelo gateway: " + gatewayStatus);
                         case EXPIRED -> payment.markExpired();
                         case CANCELED -> payment.cancel();
-                        case PENDING -> { /* continua aguardando */ }
+                        case PENDING -> { }
                     }
                 },
                 () -> log.warn("Unknown Pagsmile status={} paymentId={}", gatewayStatus, payment.getId()));

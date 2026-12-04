@@ -21,7 +21,7 @@ public class PagsmileConfig {
                 .baseUrl(props.baseUrl())
                 .requestFactory(requestFactory)
                 .defaultHeaders(h -> {
-                    h.setBasicAuth(props.appId(), props.securityKey()); // Basic base64(app_id:key)
+                    h.setBasicAuth(props.appId(), props.securityKey());
                     h.setContentType(MediaType.APPLICATION_JSON);
                 })
                 .build();
