@@ -1,0 +1,41 @@
+services:
+  - type: web
+    name: payments-api
+    runtime: docker
+    plan: free
+    healthCheckPath: /actuator/health
+    envVars:
+      - key: DB_HOST
+        fromDatabase:
+          name: payments-db
+          property: host
+      - key: DB_PORT
+        fromDatabase:
+          name: payments-db
+          property: port
+      - key: DB_NAME
+        fromDatabase:
+          name: payments-db
+          property: database
+      - key: DB_USER
+        fromDatabase:
+          name: payments-db
+          property: user
+      - key: DB_PASSWORD
+        fromDatabase:
+          name: payments-db
+          property: password
+      - key: PAGSMILE_BASE_URL
+        value: https://gateway-test.pagsmile.com
+      - key: PAGSMILE_APP_ID
+        sync: false
+      - key: PAGSMILE_SECURITY_KEY
+        sync: false
+      - key: JAVA_TOOL_OPTIONS
+        value: -XX:MaxRAMPercentage=75
+
+databases:
+  - name: payments-db
+    plan: free
+    databaseName: payments
+    user: payments
