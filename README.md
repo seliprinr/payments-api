@@ -166,7 +166,7 @@ Os testes não dependem de banco nem de internet. Eles cobrem:
 - as regras de transição de status do pagamento;
 - o mapeamento dos status do Pagsmile;
 - o service, com o gateway mockado: sucesso, recusa, gateway fora do ar, pagamento inexistente e sync;
-- os endpoints com MockMvc: 201, os erros de validação (400), 404, 409, 422, 502 e o limite de paginação.
+- os endpoints com MockMvc: 201, os erros de validação (400), 404, 405, 409, 422, 502 e o limite de paginação.
 
 ## Segurança
 

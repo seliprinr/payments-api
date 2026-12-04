@@ -18,6 +18,7 @@ import static org.hamcrest.Matchers.endsWith;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
@@ -124,5 +125,17 @@ class PaymentControllerTest {
     void listRejectsPageSizeAboveLimit() throws Exception {
         mvc.perform(get("/api/v1/payments").param("size", "500"))
                 .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    void unknownRouteReturns404InsteadOf500() throws Exception {
+        mvc.perform(get("/favicon.ico"))
+                .andExpect(status().isNotFound());
+    }
+
+    @Test
+    void unsupportedMethodReturns405() throws Exception {
+        mvc.perform(delete("/api/v1/payments"))
+                .andExpect(status().isMethodNotAllowed());
     }
 }
